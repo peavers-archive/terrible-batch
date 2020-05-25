@@ -6,7 +6,6 @@ import io.terrible.batch.processors.DirectoryProcessor;
 import io.terrible.batch.repository.MediaFileRepository;
 import io.terrible.batch.services.ScanService;
 import io.terrible.batch.tasklet.SearchIndexTasklet;
-import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -25,6 +24,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.core.MongoTemplate;
+
+import java.io.IOException;
 
 @Slf4j
 @Configuration
