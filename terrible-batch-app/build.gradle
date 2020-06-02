@@ -33,7 +33,6 @@ jib {
     container {
         creationTime = "USE_CURRENT_TIMESTAMP"
         jvmFlags = ['-Dspring.profiles.active=production', '-XX:+UseContainerSupport', '-Dfile.encoding=UTF-8']
-        labels = [maintainer: 'Chris <***REDACTED-EMAIL***>']
-        user = "nobody:nogroup"
+        labels = [maintainer: 'Chris Turner<***REDACTED-EMAIL***>']
     }
 }
