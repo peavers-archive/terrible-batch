@@ -5,7 +5,6 @@ import io.terrible.batch.data.domain.MediaFile;
 import io.terrible.batch.data.repository.MediaFileRepository;
 import io.terrible.batch.directory.processors.DirectoryProcessor;
 import io.terrible.batch.directory.services.ScanService;
-import io.terrible.batch.directory.tasklet.SearchIndexTasklet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -76,20 +75,14 @@ public class DirectoryBatch {
         .build();
   }
 
-  @Bean(name = "searchIndexStep")
-  public Step searchIndexStep() {
-
-    return stepBuilderFactory.get("searchIndexStep").tasklet(new SearchIndexTasklet()).build();
-  }
-
   @Bean(name = "directoryScannerJob")
   public Job directoryScannerJob() {
 
     return jobBuilderFactory
         .get("directoryScannerJob")
         .incrementer(new RunIdIncrementer())
-        .start(directoryScannerStep())
-        .next(searchIndexStep())
+        .flow(directoryScannerStep())
+        .end()
         .build();
   }
 }
