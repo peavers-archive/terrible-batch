@@ -1,13 +1,14 @@
 /* Licensed under Apache-2.0 */
 package io.terrible.batch.cleaner.schedulers;
 
-import java.util.Date;
+import io.terrible.batch.cleaner.processors.CleanProcessor;
+import io.terrible.batch.data.domain.MediaFile;
+import io.terrible.batch.data.repository.MediaFileRepository;
+import java.util.concurrent.ExecutorService;
+import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.launch.support.SimpleJobLauncher;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -15,29 +16,28 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @EnableScheduling
+@RequiredArgsConstructor
 public class CleanScheduler {
 
-  private final SimpleJobLauncher launcher;
+  private final ExecutorService executor;
 
-  private final Job job;
+  private final MediaFileRepository mediaFileRepository;
 
-  public CleanScheduler(
-      final SimpleJobLauncher launcher,
-      @Qualifier("io.terrible.batch.cleaner.jobs.cleanJob") final Job job) {
+  private final CleanProcessor processor;
 
-    this.launcher = launcher;
-    this.job = job;
+  @Async
+  @Scheduled(fixedDelay = 900000)
+  public void schedule() {
+    log.info("CleanScheduler started");
+    mediaFileRepository.findAll().forEach(consume());
+    log.info("CleanScheduler finished");
   }
 
-  @Scheduled(fixedDelayString = "${batch.cleaner.delay}")
-  public void schedule() {
-    final JobParameters jobParameters =
-        new JobParametersBuilder().addDate("date", new Date()).toJobParameters();
-
-    try {
-      launcher.run(job, jobParameters);
-    } catch (final Exception e) {
-      log.error("Unable to run {} {} {}", job.getName(), e.getMessage(), e);
-    }
+  private Consumer<MediaFile> consume() {
+    return mediaFile ->
+        executor.submit(
+            () -> {
+              processor.process(mediaFile);
+            });
   }
 }
